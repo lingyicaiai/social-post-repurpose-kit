@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Social Post Repurpose Kit</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#111}
+    h1{margin:.2rem 0}.muted{color:#666}
+    textarea,input,select,button{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:10px}
+    textarea{min-height:140px;resize:vertical}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .card{border:1px solid #eee;border-radius:12px;padding:14px;background:#fafafa}
+    button{background:#111;color:#fff;border:none;cursor:pointer;font-weight:600}
+    button:hover{opacity:.92}
+    pre{white-space:pre-wrap;background:#fff;border:1px solid #eee;border-radius:10px;padding:10px;min-height:120px}
+    .small{font-size:12px;color:#555}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <h1>Social Post Repurpose Kit</h1>
+  <p class="muted">Turn one idea into X + Reddit drafts and a 7-day posting checklist (no API needed).</p>
+
+  <div class="card">
+    <label>Source idea / paragraph</label>
+    <textarea id="src" placeholder="Paste your article paragraph, product update, or key idea..."></textarea>
+    <div class="grid" style="margin-top:10px">
+      <div><label>Audience</label><input id="aud" placeholder="e.g. indie hackers, SEO founders"/></div>
+      <div><label>Goal</label>
+        <select id="goal">
+          <option>Get signups</option><option>Get replies</option><option>Drive clicks</option><option>Validate demand</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px"><button id="go">Generate drafts</button></div>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>X post drafts</h3><pre id="xout"></pre></div>
+    <div class="card"><h3>Reddit post drafts</h3><pre id="rout"></pre></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>7-day checklist</h3>
+    <pre id="cout"></pre>
+    <p class="small">Tip: Copy to your scheduler/notion. Keep first 2 posts non-promotional.</p>
+  </div>
+
+<script>
+const stop = new Set(['the','a','an','and','or','to','in','on','for','with','of','is','are','be','that','this','it','as','at','by','from']);
+function keywords(text){
+  const words=(text.toLowerCase().match(/[a-z0-9\-]+/g)||[]).filter(w=>w.length>3&&!stop.has(w));
+  const m={}; words.forEach(w=>m[w]=(m[w]||0)+1);
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+}
+function sentenceChunks(text){
+  return text.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,3);
+}
+function gen(){
+  const t=document.getElementById('src').value.trim();
+  const aud=document.getElementById('aud').value.trim()||'builders';
+  const goal=document.getElementById('goal').value;
+  if(!t){alert('Please paste your source idea first.');return;}
+  const kw=keywords(t); const s=sentenceChunks(t); const hook=kw.slice(0,3).join(' · ');
+  const x=[
+`1) ${hook} — if you're ${aud}, this might save you hours.\n\n${s[0]||t.slice(0,160)}\n\nGoal: ${goal}. What's your current workflow?`,
+`2) I kept seeing teams struggle with ${kw[0]||'execution'}.\nSo I wrote a simple playbook:\n- ${kw[1]||'clarify the pain'}\n- ${kw[2]||'ship tiny MVP'}\n- ${kw[3]||'collect feedback'}\n\nSteal this if helpful.`,
+`3) Quick experiment for ${aud}:\nTurn one idea into 3 channel-ready posts in 10 minutes.\n\nFocus keywords: ${kw.join(', ')}\n\nIf you want the template, reply “template”.`
+  ].join('\n\n---\n\n');
+  const r=[
+`Title: [Template] Turn one idea into channel-ready posts in 10 minutes\n\nI kept repeating the same manual process, so I made a small checklist around: ${kw.slice(0,4).join(', ')}.\n\nContext: ${s.join(' ')}\n\nQuestion: Would this be useful if shared as a free web tool?`,
+`Title: How do you repurpose one update across X + Reddit without sounding robotic?\n\nI'm testing a framework for ${aud} to keep voice but cut repetition.\nCore steps: extract angles, rewrite hook, add CTA by goal (${goal}).\n\nAny critiques on this process?`
+  ].join('\n\n---\n\n');
+  const c=[
+`Day 1: Problem post (no link)`,
+`Day 2: Contrarian take with one concrete example`,
+`Day 3: Mini template + ask for feedback`,
+`Day 4: Case-style post with before/after`,
+`Day 5: FAQ reply compilation`,
+`Day 6: Soft CTA to your tool/page`,
+`Day 7: Recap + lessons learned + next iteration`
+  ].join('\n');
+  xout.textContent=x; rout.textContent=r; cout.textContent=c;
+}
+document.getElementById('go').addEventListener('click',gen);
+</script>
+</body>
+</html>
